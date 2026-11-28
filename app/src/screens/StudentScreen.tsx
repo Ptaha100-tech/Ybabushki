@@ -27,6 +27,7 @@ type Tab = 'learn' | 'tutor' | 'games' | 'shop' | 'rating' | 'me';
 
 export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }: { user: User; onLogout: () => void; onInfo: (k: InfoKind) => void; onUser: (u: User) => void; onTour: () => void }) {
   const [tab, setTab] = useState<Tab>('learn');
+  const [startGame, setStartGame] = useState<string | null>(null);
   const hero = useHero();
   const [stats, setStats] = useState<Stats | null>(null);
   const [homework, setHomework] = useState<HomeworkItem[]>([]);
@@ -74,8 +75,29 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
     }
   };
 
+  const openFromTutor = async (a: { type: string; arg?: string }) => {
+    if (a.type === 'game') {
+      setStartGame(a.arg ?? null);
+      setTab('games');
+    } else if (a.type === 'mistakes') {
+      setPractice({ topic: { id: 'mistakes', title: 'Работа над ошибками', grade: 0, subject: '', icon: null }, mistakes: true });
+    } else if (a.type === 'topic') {
+      try {
+        const cat = await api.catalog();
+        const words = (a.arg ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+        const g = stats?.grade ?? user.grade;
+        const hits = cat.topics.filter((t) => words.every((w) => `${t.title} ${t.block ?? ''}`.toLowerCase().includes(w)));
+        const best = hits.find((t) => t.grade === g) ?? hits[0];
+        if (best) setPractice({ topic: best });
+        else setError('Не нашёл такую тему. Найди её в разделе «Учёба» через поиск.');
+      } catch (e) {
+        setError(errMsg(e));
+      }
+    }
+  };
+
   if (practice) return <PracticeScreen topic={practice.topic} homeworkId={practice.homeworkId} mistakes={practice.mistakes} onClose={() => setPractice(null)} />;
-  if (tab === 'games') return <GamesScreen grade={stats?.grade ?? user.grade} onClose={() => { setTab('learn'); load(); }} />;
+  if (tab === 'games') return <GamesScreen initialGame={startGame} grade={stats?.grade ?? user.grade} onClose={() => { setStartGame(null); setTab('learn'); load(); }} />;
 
   const NAV: [Tab, string, string][] = [
     ['learn', '📚', 'Учёба'],
@@ -113,7 +135,7 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
       <ErrorText text={error} />
 
       {tab === 'shop' && <ShopPanel onUser={onUser} />}
-      {tab === 'tutor' && <TutorChat />}
+      {tab === 'tutor' && <TutorChat onAction={openFromTutor} />}
 
       {tab === 'learn' && (
         <>

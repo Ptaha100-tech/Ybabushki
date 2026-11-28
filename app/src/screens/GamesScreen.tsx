@@ -11,8 +11,8 @@ import { Button, Card, Chip, colors, ErrorText, Heading, Muted, Row, Screen, Tit
 
 type Game = 'lightning' | 'memory' | 'balloons' | 'truefalse' | 'baskets' | 'count' | 'words' | null;
 
-export default function GamesScreen({ grade, onClose }: { grade?: number | null; onClose: () => void }) {
-  const [game, setGame] = useState<Game>(null);
+export default function GamesScreen({ grade, onClose, initialGame }: { grade?: number | null; onClose: () => void; initialGame?: string | null }) {
+  const [game, setGame] = useState<Game>((initialGame as Game) ?? null);
   const [subjects, setSubjects] = useState<SubjectMeta[]>([]);
   const [subject, setSubject] = useState<string | undefined>(undefined);
 

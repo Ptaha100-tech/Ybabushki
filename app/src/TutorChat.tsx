@@ -19,7 +19,13 @@ export interface TutorCtx {
 interface Msg { id: string; role: 'user' | 'assistant'; content: string }
 
 /** Чат с ИИ-репетитором (герой-помощник). ctx — что сейчас на экране (задание, результат). */
-export function TutorChat({ ctx, compact, onClose }: { ctx?: TutorCtx; compact?: boolean; onClose?: () => void }) {
+export type TutorAction = { type: string; arg?: string };
+const GAME_NAMES: Record<string, string> = {
+  lightning: 'Молния', memory: 'Найди пару', balloons: 'Лопни шарик', truefalse: 'Правда или неправда', words: 'Собери слово', baskets: 'Разложи по корзинкам', count: 'Считаем картинки',
+};
+const actionLabel = (a: TutorAction) => (a.type === 'game' ? `🎮 Играть: ${GAME_NAMES[a.arg ?? ''] ?? 'игра'}` : a.type === 'topic' ? `📚 Открыть тему «${a.arg}»` : '🔁 Разобрать мои ошибки');
+
+export function TutorChat({ ctx, compact, onClose, onAction }: { ctx?: TutorCtx; compact?: boolean; onClose?: () => void; onAction?: (a: TutorAction) => void }) {
   const hero = useHero();
   const name = HERO_NAMES[hero];
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -29,6 +35,19 @@ export function TutorChat({ ctx, compact, onClose }: { ctx?: TutorCtx; compact?:
   const [left, setLeft] = useState<number | null>(null);
   const [off, setOff] = useState(false);
   const scroll = useRef<ScrollView>(null);
+  const [act, setAct] = useState<TutorAction | null>(null);
+  const timer = useRef<any>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // Действие, которое предложил репетитор: через пару секунд открывается само (можно отменить).
+  const offer = (a: TutorAction) => {
+    if (!onAction) return;
+    setAct(a);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      setAct(null);
+      onAction(a);
+    }, 3500);
+  };
 
   useEffect(() => {
     api.tutorStatus().then((s) => { setLeft(s.left); setOff(!s.enabled); }).catch(() => undefined);
@@ -52,6 +71,7 @@ export function TutorChat({ ctx, compact, onClose }: { ctx?: TutorCtx; compact?:
         setMsgs((x) => [...x, { id: 'a' + Date.now(), role: 'assistant', content: r.reply }]);
         setLeft(r.left);
         play('flip');
+        if (r.actions?.[0]) offer(r.actions[0]);
       } catch (e) {
         setError(errMsg(e));
       }
@@ -66,7 +86,7 @@ export function TutorChat({ ctx, compact, onClose }: { ctx?: TutorCtx; compact?:
       : ctx.correct
         ? ['Объясни, почему так', 'Дай задачку посложнее', 'Как запомнить?']
         : ['Почему я ошибся?', 'Объясни решение', 'Как запомнить?']
-    : ['Объясни тему', 'Как лучше запоминать?', 'Составь мини-тест', 'Помоги с домашкой'];
+    : ['Давай поиграем', 'Объясни тему', 'Составь мини-тест', 'Помоги с домашкой'];
 
   const clear = async () => {
     await api.tutorClear().catch(() => undefined);
@@ -125,6 +145,20 @@ export function TutorChat({ ctx, compact, onClose }: { ctx?: TutorCtx; compact?:
         )}
       </ScrollView>
 
+      {act && (
+        <View style={{ backgroundColor: colors.primarySoft, borderRadius: 14, padding: 10, marginVertical: 6 }}>
+          <Text style={{ color: colors.text, fontWeight: '700', marginBottom: 6 }}>{actionLabel(act)}</Text>
+          <Muted>Открою через пару секунд…</Muted>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Button title="Открыть сейчас" onPress={() => { clearTimeout(timer.current); const a = act; setAct(null); onAction?.(a); }} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button title="Остаться в чате" kind="secondary" onPress={() => { clearTimeout(timer.current); setAct(null); }} />
+            </View>
+          </View>
+        </View>
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 6 }}>
         {quick.map((q) => (
           <Pressable key={q} onPress={() => send(q.replace(/^[^\p{L}]+/u, ''))} disabled={busy || off} style={{ borderRadius: 999, borderWidth: 1.5, borderColor: colors.primary, paddingVertical: 6, paddingHorizontal: 12, opacity: busy ? 0.5 : 1 }}>

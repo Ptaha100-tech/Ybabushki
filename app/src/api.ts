@@ -211,7 +211,7 @@ export const api = {
   tutorStatus: () => request<{ enabled: boolean; limit: number; left: number }>('GET', '/tutor/status'),
   tutorHistory: () => request<{ id: string; role: string; content: string }[]>('GET', '/tutor/history'),
   tutorClear: () => request<{ ok: boolean }>('DELETE', '/tutor/history'),
-  tutorChat: (b: { message: string; hero?: string; ctx?: unknown }) => request<{ reply: string; left: number }>('POST', '/tutor/chat', b),
+  tutorChat: (b: { message: string; hero?: string; ctx?: unknown }) => request<{ reply: string; left: number; actions: { type: string; arg?: string }[] }>('POST', '/tutor/chat', b),
   adminTutor: () =>
     request<{
       settings: { enabled: boolean; model: string; freeDaily: number; subDaily: number };
