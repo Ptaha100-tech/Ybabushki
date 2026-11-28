@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, ImageStyle, Platform, StyleProp, Text, TextStyle } from 'react-native';
+import { Animated, Easing, Image, ImageStyle, Platform, View, StyleProp, Text, TextStyle } from 'react-native';
 import { AnimClip } from './AnimClip';
 import { animUri, artSrc, useArtTick } from './art';
 import { HeroKey, heroImg, ICONS, Pose, SCENES } from './heroes';

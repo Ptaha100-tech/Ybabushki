@@ -526,7 +526,7 @@ function Memory({ subject, grade, onClose }: { subject?: string; grade?: number;
         <Card>
           <Scene name="jump" width={200} ratio={1.09} />
           <RichText style={s.big}>Все пары найдены! 🎉</RichText>
-          {score > 0 && <Confetti />}
+          <Confetti />
           <Muted>{award === null ? 'Считаем награду…' : award > 0 ? `Награда: +${award} XP` : 'Дневной лимит опыта за игры достигнут — приходи завтра!'}</Muted>
           <Button title="Закрыть" onPress={onClose} />
         </Card>
