@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AnswerResult, api, ApiError, errMsg, NextTask, Topic } from '../api';
-import { HeroPic, RichText } from '../Art';
+import { Confetti, HeroPic, RichText } from '../Art';
 import { useHero } from '../heroes';
 import { SpeakButton } from '../SpeakButton';
 import { autoSpeak, play } from '../sound';
@@ -309,6 +309,7 @@ export default function PracticeScreen({
                 marginTop: 12,
               }}
             >
+              {result.correct && <Confetti count={18} />}
               {result.correct ? (
                 <RichText style={[s.resultTitle, { color: colors.good }]}>Верно! 🎉 +10 XP</RichText>
               ) : (

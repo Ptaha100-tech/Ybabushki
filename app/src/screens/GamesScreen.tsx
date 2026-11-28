@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { api, errMsg, LightningTask, SubjectMeta } from '../api';
 import { AnimClip } from '../AnimClip';
 import { animUri } from '../art';
-import { Float, HeroPic, Icon, Scene, RichText } from '../Art';
+import { Confetti, Float, HeroPic, Icon, Scene, RichText } from '../Art';
 import { useHero } from '../heroes';
 import { play } from '../sound';
 import { KidTask, KID_WORDS, makeBasketTasks, makeCountTasks, shuffled } from '../kids';
@@ -143,6 +143,7 @@ function Lightning({ subject, grade, onClose }: { subject?: string; grade?: numb
           <Scene name="jump" width={200} ratio={1.09} />
           <Text style={s.big}>{correct} верных</Text>
           <Muted>Очки: {score}</Muted>
+          {score > 0 && <Confetti />}
           <Muted>{award === null ? 'Считаем награду…' : award > 0 ? `Награда: +${award} XP` : 'Дневной лимит опыта за игры достигнут — приходи завтра!'}</Muted>
           <Button title="Закрыть" onPress={onClose} />
         </Card>
@@ -249,6 +250,7 @@ function KidGame({ mode, subject, grade, onClose }: { mode: 'balloons' | 'truefa
           <Scene name="jump" width={200} ratio={1.09} />
           <Text style={s.big}>{correct} верных</Text>
           <Muted>Звёзды: {score}</Muted>
+          {score > 0 && <Confetti />}
           <Muted>{award === null ? 'Считаем награду…' : award > 0 ? `Награда: +${award} XP` : 'Дневной лимит опыта за игры достигнут — приходи завтра!'}</Muted>
           <Button title="Закрыть" onPress={onClose} />
         </Card>
@@ -386,6 +388,7 @@ function WordBuilder({ onClose }: { onClose: () => void }) {
         <Card>
           <Scene name="jump" width={200} ratio={1.09} />
           <Text style={s.big}>{correct} слов</Text>
+          {score > 0 && <Confetti />}
           <Muted>{award === null ? 'Считаем награду…' : award > 0 ? `Награда: +${award} XP` : 'Дневной лимит опыта за игры достигнут — приходи завтра!'}</Muted>
           <Button title="Закрыть" onPress={onClose} />
         </Card>
@@ -523,6 +526,7 @@ function Memory({ subject, grade, onClose }: { subject?: string; grade?: number;
         <Card>
           <Scene name="jump" width={200} ratio={1.09} />
           <RichText style={s.big}>Все пары найдены! 🎉</RichText>
+          {score > 0 && <Confetti />}
           <Muted>{award === null ? 'Считаем награду…' : award > 0 ? `Награда: +${award} XP` : 'Дневной лимит опыта за игры достигнут — приходи завтра!'}</Muted>
           <Button title="Закрыть" onPress={onClose} />
         </Card>

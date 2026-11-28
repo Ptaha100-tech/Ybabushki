@@ -60,6 +60,7 @@ export function Button({
         s.button,
         primary ? s.buttonPrimary : s.buttonSecondary,
         (pressed || disabled) && { opacity: 0.6 },
+        pressed && ({ transform: [{ scale: 0.96 }] } as any),
       ]}
     >
       <Text style={[s.buttonText, !primary && { color: colors.primary }]}>{title}</Text>

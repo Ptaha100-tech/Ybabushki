@@ -42,6 +42,35 @@ export function Float({ children, amp = 6, delay = 0, style }: { children: React
   return <Animated.View style={[style, { transform: [{ translateY: y }] }]}>{children}</Animated.View>;
 }
 
+const CONFETTI = ['#FF6B6B', '#FFD43B', '#69DB7C', '#4DABF7', '#DA77F2', '#FFA94D'];
+
+/** Конфетти: цветные кусочки падают сверху вниз и тают (один раз при показе). */
+export function Confetti({ count = 26 }: { count?: number }) {
+  const pieces = useRef(
+    Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * 100, size: 6 + Math.random() * 8, color: CONFETTI[i % CONFETTI.length], delay: Math.random() * 400,
+      dur: 1100 + Math.random() * 900, drift: (Math.random() - 0.5) * 80, round: Math.random() > 0.5, v: new Animated.Value(0),
+    })),
+  ).current;
+  useEffect(() => {
+    pieces.forEach((p) => Animated.timing(p.v, { toValue: 1, duration: p.dur, delay: p.delay, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }).start());
+  }, [pieces]);
+  return (
+    <View pointerEvents="none" style={{ height: 0, alignSelf: 'stretch', zIndex: 20 }}>
+      {pieces.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute', left: `${p.x}%`, top: -10, width: p.size, height: p.size * (p.round ? 1 : 1.6), borderRadius: p.round ? p.size : 2, backgroundColor: p.color,
+            opacity: p.v.interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [{ translateY: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, 260] }) }, { translateX: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, p.drift] }) }, { rotate: p.v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${360 + p.drift * 3}deg`] }) }],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
 /** Значок из набора иллюстраций. */
 export function Icon({ name, size = 40, style }: { name: keyof typeof ICONS; size?: number; style?: StyleProp<ImageStyle> }) {
   useArtTick();
