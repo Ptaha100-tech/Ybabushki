@@ -12,6 +12,7 @@ import InstallCard from '../InstallCard';
 import TopicBrowser from '../TopicBrowser';
 import { Button, Card, Chip, colors, ErrorText, Field, Heading, InfoText, Muted, Row, Screen, Title } from '../ui';
 import GamesScreen from './GamesScreen';
+import { TutorChat } from '../TutorChat';
 import { InfoKind } from './InfoScreen';
 import PracticeScreen from './PracticeScreen';
 
@@ -22,7 +23,7 @@ const TITLE_TEXT: Record<string, string> = {
   'title-clever': 'Умник', 'title-explorer': 'Исследователь', 'title-champ': 'Чемпион', 'title-legend': 'Легенда школы',
 };
 
-type Tab = 'learn' | 'games' | 'shop' | 'rating' | 'me';
+type Tab = 'learn' | 'tutor' | 'games' | 'shop' | 'rating' | 'me';
 
 export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }: { user: User; onLogout: () => void; onInfo: (k: InfoKind) => void; onUser: (u: User) => void; onTour: () => void }) {
   const [tab, setTab] = useState<Tab>('learn');
@@ -78,6 +79,7 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
 
   const NAV: [Tab, string, string][] = [
     ['learn', '📚', 'Учёба'],
+    ['tutor', '👨‍🏫', 'Репетитор'],
     ['games', '🎮', 'Игры'],
     ['shop', '🎒', 'Магазин'],
     ['rating', '🏆', 'Рейтинг'],
@@ -111,6 +113,7 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
       <ErrorText text={error} />
 
       {tab === 'shop' && <ShopPanel onUser={onUser} />}
+      {tab === 'tutor' && <TutorChat />}
 
       {tab === 'learn' && (
         <>

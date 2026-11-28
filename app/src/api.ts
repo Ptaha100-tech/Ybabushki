@@ -208,6 +208,19 @@ export const api = {
   theme: () => request<Record<string, unknown>>('GET', '/art/theme'),
   adminThemeSet: (t: unknown) => request<{ ok: boolean }>('POST', '/admin/theme', t),
   adminThemeReset: () => request<{ ok: boolean }>('DELETE', '/admin/theme'),
+  tutorStatus: () => request<{ enabled: boolean; limit: number; left: number }>('GET', '/tutor/status'),
+  tutorHistory: () => request<{ id: string; role: string; content: string }[]>('GET', '/tutor/history'),
+  tutorClear: () => request<{ ok: boolean }>('DELETE', '/tutor/history'),
+  tutorChat: (b: { message: string; hero?: string; ctx?: unknown }) => request<{ reply: string; left: number }>('POST', '/tutor/chat', b),
+  adminTutor: () =>
+    request<{
+      settings: { enabled: boolean; model: string; freeDaily: number; subDaily: number };
+      models: { id: string; name: string }[];
+      configured: boolean; total: number; today: number; todayUsers: number;
+      recent: { userId: string; name: string; n: number; last: string }[];
+    }>('GET', '/admin/tutor'),
+  adminTutorSettings: (b: { enabled?: boolean; model?: string; freeDaily?: number; subDaily?: number }) => request<unknown>('POST', '/admin/tutor/settings', b),
+  adminTutorUser: (id: string) => request<{ id: string; role: string; content: string; at: string }[]>('GET', `/admin/tutor/user/${id}`),
   adminVideoModels: () => request<{ id: string; name: string }[]>('GET', '/admin/video/models'),
   adminVideoStart: (b: { prompt: string; model: string; duration?: number; aspectRatio?: string; resolution?: string; image?: string }) =>
     request<{ id: string }>('POST', '/admin/video', b),

@@ -175,6 +175,18 @@ export class Subscription {
   @CreateDateColumn() createdAt: Date;
 }
 
+/** Сообщения чата с ИИ-репетитором. */
+@Entity('tutor_messages')
+export class TutorMessage {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Index() @Column({ type: 'uuid' }) userId: string;
+  @Column({ type: 'varchar', length: 12 }) role: string; // user | assistant
+  @Column({ type: 'text' }) content: string;
+  @Column({ type: 'varchar', length: 12, default: 'boy' }) hero: string;
+  @Column({ type: 'varchar', nullable: true }) topicTitle: string | null;
+  @Index() @CreateDateColumn() createdAt: Date;
+}
+
 export const ENTITIES = [
   User,
   Classroom,
@@ -189,4 +201,5 @@ export const ENTITIES = [
   QuestClaim,
   Purchase,
   ArtOverride,
+  TutorMessage,
 ];

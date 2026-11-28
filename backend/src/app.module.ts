@@ -3,6 +3,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ArtController } from './art.controller';
 import { ArtService } from './art.service';
+import { TutorController } from './tutor.controller';
+import { TutorService } from './tutor.service';
 import { ImagesService } from './images.service';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
@@ -53,7 +55,7 @@ class HealthController {
     TypeOrmModule.forFeature(ENTITIES),
     JwtModule.register({ global: true, secret: jwtSecret, signOptions: { expiresIn: '30d' } }),
   ],
-  controllers: [HealthController, AuthController, LearningController, GamesController, RewardsController, ClassesController, ParentController, TeacherContentController, AdminController, ArtController],
-  providers: [AuthService, AuthGuard, LearningService, GamesService, RewardsService, ClassesService, ParentService, SubscriptionsService, SeedService, MailerService, ReportsService, TeacherContentService, AdminService, ImagesService, ArtService],
+  controllers: [HealthController, AuthController, LearningController, GamesController, RewardsController, ClassesController, ParentController, TeacherContentController, AdminController, ArtController, TutorController],
+  providers: [AuthService, AuthGuard, LearningService, GamesService, RewardsService, ClassesService, ParentService, SubscriptionsService, SeedService, MailerService, ReportsService, TeacherContentService, AdminService, ImagesService, ArtService, TutorService],
 })
 export class AppModule {}

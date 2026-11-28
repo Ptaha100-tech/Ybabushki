@@ -3,6 +3,7 @@ import { Response } from 'express';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { ArtService } from './art.service';
 import { ImagesService } from './images.service';
+import { TutorService } from './tutor.service';
 import { AdminService } from './admin.service';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from './auth/guards';
 import { Role } from './entities';
@@ -31,6 +32,12 @@ class VideoDto {
 class InstallVideoDto {
   @IsString() @MaxLength(80) key: string;
 }
+class TutorSettingsDto {
+  @IsOptional() @IsBoolean() enabled?: boolean;
+  @IsOptional() @IsString() @MaxLength(60) model?: string;
+  @IsOptional() @IsInt() @Min(0) @Max(500) freeDaily?: number;
+  @IsOptional() @IsInt() @Min(0) @Max(2000) subDaily?: number;
+}
 class BlockDto { @IsBoolean() blocked: boolean }
 class RoleDto { @IsIn(['student', 'teacher', 'parent', 'admin']) role: Role }
 class CoinsDto { @IsInt() @Min(-100000) @Max(100000) delta: number }
@@ -46,7 +53,11 @@ class BroadcastDto {
 @UseGuards(AuthGuard)
 @Roles('admin')
 export class AdminController {
-  constructor(private admin: AdminService, private images: ImagesService, private art: ArtService) {}
+  constructor(private admin: AdminService, private images: ImagesService, private art: ArtService, private tutor: TutorService) {}
+
+  @Get('tutor') tutorOverview() { return this.tutor.adminOverview(); }
+  @Post('tutor/settings') tutorSettings(@Body() d: TutorSettingsDto) { return this.tutor.setSettings(d); }
+  @Get('tutor/user/:id') tutorUser(@Param('id', ParseUUIDPipe) id: string) { return this.tutor.history(id, 100); }
 
   @Post('art') artSet(@Body() d: ArtDto) { return this.art.set(d.key, d.data); }
   @Delete('art') artRemove(@Query('key') key: string) { return this.art.remove(key); }

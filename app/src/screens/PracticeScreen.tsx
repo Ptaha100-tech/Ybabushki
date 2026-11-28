@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AnswerResult, api, ApiError, errMsg, NextTask, Topic } from '../api';
 import { Confetti, HeroPic, RichText } from '../Art';
+import { TutorChat } from '../TutorChat';
 import { useHero } from '../heroes';
 import { SpeakButton } from '../SpeakButton';
 import { autoSpeak, play } from '../sound';
@@ -61,6 +62,8 @@ export default function PracticeScreen({
   const [done, setDone] = useState(0);
   const [theory, setTheory] = useState<string | null>(null);
   const [showTheory, setShowTheory] = useState(false);
+  const [tutorOpen, setTutorOpen] = useState(false);
+  const [lastAnswer, setLastAnswer] = useState('');
   const [intro, setIntro] = useState(false); // первый заход в тему: сначала теория, потом задания
   useEffect(() => {
     if (mistakes) return;
@@ -115,6 +118,7 @@ export default function PracticeScreen({
     setError('');
     try {
       const r = await api.answer(item.task.id, answer, homeworkId);
+      setLastAnswer(answer);
       setResult(r);
       play(r.correct ? 'correct' : 'wrong');
       if (!r.correct) autoSpeak(`Правильный ответ: ${r.correctAnswer}. ${r.explanation ?? ''}`);
@@ -331,6 +335,28 @@ export default function PracticeScreen({
           )}
         </Card>
       ) : null}
+
+      {task && !limit && (
+        <>
+          {!tutorOpen && <Button title="🧑‍🏫 Спросить репетитора" kind="secondary" onPress={() => setTutorOpen(true)} />}
+          {tutorOpen && (
+            <TutorChat
+              compact
+              onClose={() => setTutorOpen(false)}
+              ctx={{
+                topicTitle: topic.title,
+                subject: topic.subject,
+                prompt: task.prompt,
+                options: task.options ?? undefined,
+                studentAnswer: result ? lastAnswer : undefined,
+                correct: result ? result.correct : undefined,
+                correctAnswer: result?.correctAnswer ?? undefined,
+                explanation: result?.explanation ?? undefined,
+              }}
+            />
+          )}
+        </>
+      )}
 
       <ErrorText text={error} />
     </Screen>

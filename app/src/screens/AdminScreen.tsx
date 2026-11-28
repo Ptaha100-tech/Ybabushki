@@ -7,7 +7,7 @@ import { HERO_NAMES, HeroKey, heroImg, ICONS, SCENES } from '../heroes';
 import { assetToDataUri, downloadDataUri, isWebEnv, pickImageFile, removeBackground, toPngDataUri } from '../imgtools';
 import { Button, Card, Chip, colors, ErrorText, Field, Heading, InfoText, Muted, Row, Screen, Title } from '../ui';
 
-type Tab = 'stats' | 'users' | 'topics' | 'mail' | 'img' | 'design';
+type Tab = 'stats' | 'users' | 'topics' | 'mail' | 'img' | 'design' | 'tutor';
 const TABS: { k: Tab; t: string }[] = [
   { k: 'stats', t: 'Обзор' },
   { k: 'users', t: 'Люди' },
@@ -15,6 +15,7 @@ const TABS: { k: Tab; t: string }[] = [
   { k: 'mail', t: 'Рассылка' },
   { k: 'img', t: '🎨 Картинки' },
   { k: 'design', t: '🖌 Дизайн' },
+  { k: 'tutor', t: '🧑‍🏫 Репетитор' },
 ];
 const ROLE_RU: Record<Role, string> = { student: 'Ученик', teacher: 'Учитель', parent: 'Родитель', admin: 'Админ' };
 const fmt = (n: number) => n.toLocaleString('ru-RU');
@@ -683,6 +684,72 @@ function DesignLab() {
   );
 }
 
+type TutorOverview = Awaited<ReturnType<typeof api.adminTutor>>;
+
+/** Репетитор: включение, модель, лимиты, статистика и просмотр переписок (для безопасности детей). */
+function TutorLab() {
+  const [d, setD] = useState<TutorOverview | null>(null);
+  const [err, setErr] = useState('');
+  const [info, setInfo] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const [hist, setHist] = useState<{ id: string; role: string; content: string }[]>([]);
+  const load = useCallback(() => api.adminTutor().then(setD).catch((e) => setErr(errMsg(e))), []);
+  useEffect(() => { load(); }, [load]);
+
+  const save = async (patch: Parameters<typeof api.adminTutorSettings>[0]) => {
+    setErr(''); setInfo('');
+    try {
+      await api.adminTutorSettings(patch);
+      await load();
+      setInfo('Сохранено');
+    } catch (e) {
+      setErr(errMsg(e));
+    }
+  };
+  const show = async (id: string) => {
+    if (open === id) return setOpen(null);
+    setOpen(id);
+    setHist(await api.adminTutorUser(id).catch(() => []));
+  };
+
+  if (!d) return <><ErrorText text={err} /><ActivityIndicator color={colors.primary} /></>;
+  const st = d.settings;
+  return (
+    <>
+      <Card>
+        <Heading>🧑‍🏫 ИИ-репетитор</Heading>
+        {!d.configured && <ErrorText text="Ключ AITunnel не настроен на сервере: bash scripts/set-aitunnel.sh" />}
+        <Muted>Сообщений сегодня: {d.today} (учеников: {d.todayUsers}) · всего: {d.total}</Muted>
+        <Row style={{ gap: 6, marginVertical: 8 }}>
+          <Chip label={st.enabled ? '✓ Репетитор включён' : 'Репетитор выключен'} active={st.enabled} onPress={() => save({ enabled: !st.enabled })} />
+        </Row>
+        <Text style={{ fontWeight: '700', color: colors.text, marginVertical: 6 }}>Модель ИИ</Text>
+        <Row style={{ flexWrap: 'wrap', gap: 6 }}>
+          {d.models.map((m) => <Chip key={m.id} label={m.name} active={st.model === m.id} onPress={() => save({ model: m.id })} />)}
+        </Row>
+        <Text style={{ fontWeight: '700', color: colors.text, marginVertical: 8 }}>Лимиты сообщений в день на ученика</Text>
+        <Stepper label="Бесплатно" value={st.freeDaily} min={0} max={500} step={5} onChange={(v) => save({ freeDaily: v })} />
+        <Stepper label="С подпиской / безлимитом" value={st.subDaily} min={0} max={2000} step={25} onChange={(v) => save({ subDaily: v })} />
+        <ErrorText text={err} />
+        <InfoText text={info} />
+        <Muted>Подсказка: репетитор не выдаёт готовые ответы, помогает только с учёбой, не принимает личные данные. Стоимость смотрите в личном кабинете AITunnel.</Muted>
+      </Card>
+      <Card>
+        <Heading>Последние переписки</Heading>
+        {d.recent.length === 0 && <Muted>Пока никто не писал.</Muted>}
+        {d.recent.map((r) => (
+          <View key={r.userId} style={{ marginBottom: 6 }}>
+            <Text onPress={() => show(r.userId)} style={{ color: colors.primaryDark, fontWeight: '700' }}>{open === r.userId ? '▾ ' : '▸ '}{r.name} · {r.n} сообщ. · {new Date(r.last).toLocaleString('ru-RU')}</Text>
+            {open === r.userId && hist.map((m) => (
+              <Text key={m.id} selectable style={{ color: m.role === 'user' ? colors.text : colors.muted, marginTop: 4 }}>{m.role === 'user' ? '👤 ' : '🤖 '}{m.content}</Text>
+            ))}
+          </View>
+        ))}
+      </Card>
+    </>
+  );
+}
+
 function ImageLab() {
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [models, setModels] = useState<{ id: string; name: string }[]>([]);
@@ -826,6 +893,7 @@ export default function AdminScreen({ user, onLogout }: { user: User; onLogout: 
       {tab === 'mail' && <Mail />}
       {tab === 'img' && <><ImageLab /><VideoLab /></>}
       {tab === 'design' && <DesignLab />}
+      {tab === 'tutor' && <TutorLab />}
       <View style={{ height: 16 }} />
       <Button title="Выйти" kind="secondary" onPress={onLogout} />
     </Screen>

@@ -10,6 +10,7 @@ async function bootstrap() {
   app.useBodyParser('json', { limit: '16mb' }); // картинки-референсы в генераторе
   app.setGlobalPrefix('api');
   // Вход и регистрация: не больше 30 запросов в минуту с одного адреса.
+  app.use('/api/tutor/chat', rateLimit(15, 60_000));
   app.use('/api/auth/login', rateLimit(30, 60_000));
   app.use('/api/auth/register', rateLimit(20, 60_000));
   app.use('/api/auth/forgot', rateLimit(5, 60_000));

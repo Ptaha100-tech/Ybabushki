@@ -35,6 +35,20 @@ export class ArtService {
     return { ok: true };
   }
 
+  /** Настройки сервиса (JSON под ключом cfg:*). */
+  async cfgGet<T extends object>(name: string, fallback: T): Promise<T> {
+    const r = await this.repo.findOne({ where: { key: `cfg:${name}` } });
+    try {
+      return r ? { ...fallback, ...JSON.parse(r.data.toString('utf8')) } : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  async cfgSet(name: string, obj: object) {
+    await this.repo.save({ key: `cfg:${name}`, data: Buffer.from(JSON.stringify(obj)), mime: 'application/json', version: String(Date.now()) });
+  }
+
   /** Оформление сайта (цвета, шрифт, кнопки…) — один JSON под ключом cfg:theme. */
   async getTheme(): Promise<Record<string, unknown>> {
     const r = await this.repo.findOne({ where: { key: 'cfg:theme' } });
