@@ -210,6 +210,16 @@ export const api = {
   adminThemeReset: () => request<{ ok: boolean }>('DELETE', '/admin/theme'),
   tutorStatus: () => request<{ enabled: boolean; limit: number; left: number }>('GET', '/tutor/status'),
   tutorHistory: () => request<{ id: string; role: string; content: string }[]>('GET', '/tutor/history'),
+  tutorStart: (hero: string) => request<{ reply: string | null }>('POST', '/tutor/start', { hero }),
+  parentTutor: (childId: string) =>
+    request<{
+      profile: {
+        strengths: string[]; weaknesses: string[]; interests: string[]; style: string; mood: string; plan: string; parentNote: string;
+        praise: { text: string; at: string }[]; sessions: number; updatedAt: string | null; weakTopics: string[]; strongTopics: string[];
+      };
+      total: number;
+      messages: { id: string; role: string; content: string; at: string }[];
+    }>('GET', `/parent/children/${childId}/tutor`),
   tutorClear: () => request<{ ok: boolean }>('DELETE', '/tutor/history'),
   tutorChat: (b: { message: string; hero?: string; ctx?: unknown }) => request<{ reply: string; left: number; actions: { type: string; arg?: string }[] }>('POST', '/tutor/chat', b),
   adminTutor: () =>

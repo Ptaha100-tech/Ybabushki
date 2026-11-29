@@ -51,7 +51,23 @@ export function TutorChat({ ctx, compact, onClose, onAction }: { ctx?: TutorCtx;
 
   useEffect(() => {
     api.tutorStatus().then((s) => { setLeft(s.left); setOff(!s.enabled); }).catch(() => undefined);
-    api.tutorHistory().then((h) => setMsgs(h.map((m) => ({ id: m.id, role: m.role as any, content: m.content })))).catch(() => undefined);
+    api
+      .tutorHistory()
+      .then(async (h) => {
+        setMsgs(h.map((m) => ({ id: m.id, role: m.role as any, content: m.content })));
+        // Репетитор сам начинает занятие (если давно не общались) — только на вкладке «Репетитор», не внутри задания.
+        if (!ctx) {
+          setBusy(true);
+          try {
+            const r = await api.tutorStart(hero);
+            if (r.reply) setMsgs((x) => [...x, { id: 'start' + Date.now(), role: 'assistant', content: r.reply as string }]);
+          } catch {
+            /* ничего — можно просто написать самому */
+          }
+          setBusy(false);
+        }
+      })
+      .catch(() => undefined);
   }, []);
   useEffect(() => {
     setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
@@ -187,6 +203,7 @@ export function TutorChat({ ctx, compact, onClose, onAction }: { ctx?: TutorCtx;
         </View>
       )}
       <ErrorText text={error} />
+      <Muted>👪 Родители могут читать вашу переписку и видеть, как у тебя получается.</Muted>
       {msgs.length > 0 && !compact && <Button title="🧹 Очистить переписку" kind="secondary" onPress={clear} />}
     </View>
   );

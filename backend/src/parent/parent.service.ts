@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { ParentLink, User } from '../entities';
 import { LearningService } from '../learning/learning.service';
 import { PLANS, SubscriptionsService } from '../subscriptions.service';
+import { TutorService } from '../tutor.service';
 
 @Injectable()
 export class ParentService {
@@ -17,7 +18,15 @@ export class ParentService {
     @InjectRepository(ParentLink) private links: Repository<ParentLink>,
     private learning: LearningService,
     private subs: SubscriptionsService,
+    private tutor: TutorService,
   ) {}
+
+  /** Портрет ребёнка от репетитора и переписка — только для привязанного родителя. */
+  async tutorView(parentId: string, studentId: string) {
+    const link = await this.links.findOne({ where: { parentId, studentId } });
+    if (!link) throw new ForbiddenException('Этот ребёнок не привязан к вашему аккаунту');
+    return this.tutor.parentView(studentId);
+  }
 
   /** Родитель привязывает ребёнка по коду из его профиля. */
   async link(parentId: string, rawCode: string) {

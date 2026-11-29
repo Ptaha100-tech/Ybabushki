@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { IsBoolean, IsIn, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { AuthGuard, AuthUser, CurrentUser, Roles } from '../auth/guards';
 import { ReportsService } from '../reports.service';
@@ -36,6 +36,11 @@ export class ParentController {
   @Post('reports')
   setReports(@CurrentUser() user: AuthUser, @Body() dto: ReportsDto) {
     return this.reports.setEnabled(user.id, dto.enabled);
+  }
+
+  @Get('children/:id/tutor')
+  tutor(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.parent.tutorView(user.id, id);
   }
 
   @Get('children')

@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import { Column, CreateDateColumn, Entity, UpdateDateColumn, Index, PrimaryColumn, PrimaryGeneratedColumn, Unique } from 'typeorm';
 
 export type Role = 'student' | 'teacher' | 'parent' | 'admin';
 export type TaskType = 'choice' | 'number' | 'text' | 'order' | 'match';
@@ -175,6 +175,15 @@ export class Subscription {
   @CreateDateColumn() createdAt: Date;
 }
 
+/** «Портрет» ученика, который ведёт ИИ-репетитор (память между занятиями). */
+@Entity('tutor_profiles')
+export class TutorProfile {
+  @PrimaryColumn({ type: 'uuid' }) userId: string;
+  @Column({ type: 'jsonb', default: {} }) data: Record<string, any>;
+  @Column({ type: 'int', default: 0 }) sinceUpdate: number;
+  @UpdateDateColumn() updatedAt: Date;
+}
+
 /** Сообщения чата с ИИ-репетитором. */
 @Entity('tutor_messages')
 export class TutorMessage {
@@ -202,4 +211,5 @@ export const ENTITIES = [
   Purchase,
   ArtOverride,
   TutorMessage,
+  TutorProfile,
 ];

@@ -9,6 +9,10 @@ class ChatDto {
   @IsOptional() @IsObject() ctx?: TutorCtx;
 }
 
+class StartDto {
+  @IsOptional() @IsIn(['boy', 'glasses', 'pink']) hero?: string;
+}
+
 /** Чат с ИИ-репетитором. */
 @Controller('tutor')
 @UseGuards(AuthGuard)
@@ -18,5 +22,6 @@ export class TutorController {
   @Get('status') status(@CurrentUser() u: AuthUser) { return this.tutor.status(u.id, u.role); }
   @Get('history') history(@CurrentUser() u: AuthUser) { return this.tutor.history(u.id); }
   @Delete('history') clear(@CurrentUser() u: AuthUser) { return this.tutor.clear(u.id); }
+  @Post('start') start(@CurrentUser() u: AuthUser, @Body() d: StartDto) { return this.tutor.start(u.id, u.role, d.hero); }
   @Post('chat') chat(@CurrentUser() u: AuthUser, @Body() d: ChatDto) { return this.tutor.chat(u.id, u.role, d); }
 }
