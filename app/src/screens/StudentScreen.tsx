@@ -288,8 +288,9 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
           <Button kind="secondary" title="Выйти" onPress={onLogout} />
         </>
       )}
-      <View style={{ height: 96 }} />
+      <View style={{ height: 16 }} />
     </Screen>
+    <View style={s.navDock}>
     <View style={s.nav}>
       {NAV.map(([k, e, label]) => {
         const active = tab === k;
@@ -302,10 +303,12 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
       })}
     </View>
     </View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  navDock: { flexShrink: 0, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, alignItems: 'center' },
   head: { backgroundColor: colors.primary, borderRadius: 28, padding: 18, marginBottom: 14 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#fff', overflow: 'hidden' },
   hello: { fontSize: 19, fontWeight: '800', color: '#fff' },
@@ -314,7 +317,7 @@ const s = StyleSheet.create({
   xpPillText: { fontWeight: '800', color: colors.cta },
   barHead: { height: 10, backgroundColor: 'rgba(255,255,255,0.3)', borderRadius: 5, marginVertical: 12, overflow: 'hidden' },
   barHeadFill: { height: 10, backgroundColor: '#fff', borderRadius: 5 },
-  nav: { position: 'absolute', left: 16, right: 16, bottom: 14, backgroundColor: colors.dark, borderRadius: 999, padding: 6, flexDirection: 'row', justifyContent: 'space-around', maxWidth: 460, alignSelf: 'center', width: '92%' },
+  nav: { backgroundColor: colors.dark, borderRadius: 999, padding: 6, flexDirection: 'row', justifyContent: 'space-around', maxWidth: 460, alignSelf: 'center', width: '92%' },
   navItem: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999 },
   navActive: { backgroundColor: colors.primary },
   navLabel: { color: '#fff', fontWeight: '700', fontSize: 13 },
