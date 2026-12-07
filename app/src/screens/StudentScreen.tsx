@@ -109,7 +109,7 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
   ];
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, width: '100%', overflow: 'hidden' }}>
     <Screen>
       <View style={s.head}>
         <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'nowrap' }}>
@@ -296,8 +296,8 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
         const active = tab === k;
         return (
           <Pressable key={k} onPress={() => setTab(k)} style={[s.navItem, active && s.navActive]}>
-            <Emo e={e} size={32} />
-            {active && <Text style={s.navLabel}>{label}</Text>}
+            <Emo e={e} size={active ? 30 : 28} />
+            <Text style={[s.navLabel, !active && { color: 'rgba(255,255,255,0.7)', fontWeight: '600' }]} numberOfLines={1}>{label}</Text>
           </Pressable>
         );
       })}
@@ -308,7 +308,7 @@ export default function StudentScreen({ user, onLogout, onInfo, onUser, onTour }
 }
 
 const s = StyleSheet.create({
-  navDock: { flexShrink: 0, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, alignItems: 'center' },
+  navDock: { flexShrink: 0, width: '100%', paddingHorizontal: 8, paddingTop: 6, paddingBottom: 10, alignItems: 'center' },
   head: { backgroundColor: colors.primary, borderRadius: 28, padding: 18, marginBottom: 14 },
   avatar: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#fff', overflow: 'hidden' },
   hello: { fontSize: 19, fontWeight: '800', color: '#fff' },
@@ -317,10 +317,10 @@ const s = StyleSheet.create({
   xpPillText: { fontWeight: '800', color: colors.cta },
   barHead: { height: 10, backgroundColor: 'rgba(255,255,255,0.3)', borderRadius: 5, marginVertical: 12, overflow: 'hidden' },
   barHeadFill: { height: 10, backgroundColor: '#fff', borderRadius: 5 },
-  nav: { backgroundColor: colors.dark, borderRadius: 999, padding: 6, flexDirection: 'row', justifyContent: 'space-around', maxWidth: 460, alignSelf: 'center', width: '92%' },
-  navItem: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 999 },
+  nav: { backgroundColor: colors.dark, borderRadius: 28, padding: 4, flexDirection: 'row', maxWidth: 520, alignSelf: 'center', width: '100%' },
+  navItem: { flex: 1, minWidth: 0, flexDirection: 'column', alignItems: 'center', gap: 2, paddingVertical: 6, paddingHorizontal: 2, borderRadius: 22 },
   navActive: { backgroundColor: colors.primary },
-  navLabel: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  navLabel: { color: '#fff', fontWeight: '700', fontSize: 10.5 },
   xp: { fontSize: 18, fontWeight: '800', color: colors.accent },
   hwTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   big: { fontSize: 20, fontWeight: '800', color: colors.text, marginBottom: 8 },
